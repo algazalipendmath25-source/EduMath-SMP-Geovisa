@@ -1,0 +1,783 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>EduMath Hyper Ranked</title>
+
+    <script src="https://www.geogebra.org/apps/deployggb.js"></script>
+
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800;900&display=swap");
+
+      :root {
+        --primary: #00d2ff;
+        --secondary: #22c55e;
+        --gold: #facc15;
+        --danger: #ef4444;
+        --bg1: #0f172a;
+        --bg2: #1e293b;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Poppins", sans-serif;
+        background: radial-gradient(circle at top, var(--bg2), var(--bg1));
+        color: white;
+        text-align: center;
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      h1 {
+        font-size: 4em;
+        margin-bottom: 0;
+        text-shadow: 0 0 25px rgba(0, 210, 255, 0.5);
+      }
+
+      .container {
+        max-width: 950px;
+        margin: 30px auto;
+        padding: 30px;
+        border-radius: 25px;
+        background: rgba(255, 255, 255, 0.06);
+        backdrop-filter: blur(15px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px 25px;
+        border-radius: 18px;
+        background: rgba(0, 0, 0, 0.35);
+        margin-bottom: 20px;
+      }
+
+      .rank {
+        color: var(--gold);
+        font-weight: 900;
+      }
+
+      .btn {
+        border: none;
+        padding: 16px 40px;
+        border-radius: 15px;
+        cursor: pointer;
+        font-size: 1em;
+        font-weight: 800;
+        font-family: "Poppins", sans-serif;
+        margin: 10px;
+        transition: 0.3s;
+        text-transform: uppercase;
+      }
+
+      .btn:hover {
+        transform: translateY(-3px) scale(1.03);
+      }
+
+      .btn-main {
+        background: linear-gradient(135deg, #00d2ff, #3a7bd5);
+        color: white;
+      }
+
+      .btn-analysis {
+        background: linear-gradient(135deg, #facc15, #f59e0b);
+        color: #111827;
+      }
+
+      .btn-lab {
+        background: rgba(0, 0, 0, 0.45);
+        border: 2px solid var(--gold);
+        color: var(--gold);
+      }
+
+      .ggb-box {
+        width: 100%;
+        height: 450px;
+        background: white;
+        border-radius: 20px;
+        overflow: hidden;
+        margin-top: 20px;
+        border: 4px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .mini {
+        height: 260px;
+      }
+
+      input {
+        padding: 16px;
+        width: 180px;
+        border-radius: 14px;
+        border: none;
+        outline: none;
+        font-size: 24px;
+        font-weight: bold;
+        text-align: center;
+        background: #111827;
+        color: #00d2ff;
+      }
+
+      #feedback {
+        font-size: 1.4em;
+        font-weight: 900;
+        min-height: 40px;
+        margin-top: 15px;
+      }
+
+      #bahas {
+        display: none;
+        text-align: left;
+        margin-top: 20px;
+        padding: 20px;
+        border-radius: 15px;
+        background: rgba(0, 0, 0, 0.5);
+        border-left: 5px solid var(--danger);
+      }
+
+      .modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 999;
+        overflow: auto;
+        background: rgba(15, 23, 42, 0.96);
+      }
+
+      .modal-content {
+        width: 90%;
+        max-width: 1100px;
+        margin: 40px auto;
+        background: #1e293b;
+        border-radius: 25px;
+        padding: 35px;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 20px;
+      }
+
+      .card {
+        background: rgba(0, 0, 0, 0.35);
+        padding: 20px;
+        border-radius: 20px;
+      }
+
+      .close {
+        float: right;
+        font-size: 35px;
+        cursor: pointer;
+        color: var(--danger);
+      }
+
+      .correct {
+        animation: flash 0.5s;
+      }
+
+      .wrong {
+        animation: shake 0.5s;
+      }
+
+      @keyframes flash {
+        50% {
+          background: #064e3b;
+        }
+      }
+
+      @keyframes shake {
+        20% {
+          transform: translateX(-10px);
+        }
+        40% {
+          transform: translateX(10px);
+        }
+        60% {
+          transform: translateX(-10px);
+        }
+        80% {
+          transform: translateX(10px);
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- MENU -->
+
+    <div id="menu" style="margin-top: 18vh">
+      <h1>📐 MATH CHAMPION</h1>
+
+      <p style="font-size: 1.2em; color: #cbd5e1">
+        Geometri Ruang Sisi Datar SMP
+      </p>
+
+      <button class="btn btn-main" onclick="startGame()">MASUK ARENA 🚀</button>
+
+      <br />
+
+      <button class="btn btn-analysis" onclick="startAnalysisMode()">
+        🧠 MODE ANALISIS
+      </button>
+
+      <br />
+
+      <button class="btn btn-lab" onclick="openModal()">
+        🔬 LAB VISUALISASI
+      </button>
+    </div>
+
+    <!-- MODAL -->
+
+    <div id="modal" class="modal">
+      <div class="modal-content">
+        <span class="close" onclick="closeModal()"> &times; </span>
+
+        <h2 style="text-align: center; color: #00d2ff">LAB VISUALISASI 3D</h2>
+
+        <div class="grid">
+          <div class="card">
+            <h3>🧊 Balok</h3>
+            <div id="ggb-balok" class="ggb-box mini"></div>
+          </div>
+
+          <div class="card">
+            <h3>⛺ Prisma</h3>
+            <div id="ggb-prisma" class="ggb-box mini"></div>
+          </div>
+
+          <div class="card">
+            <h3>🔺 Limas</h3>
+            <div id="ggb-limas" class="ggb-box mini"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAME -->
+
+    <div id="game" class="container" style="display: none">
+      <div class="header">
+        <div>
+          🏆 Skor:
+          <span id="score" style="color: #00d2ff"> 0 </span>
+        </div>
+
+        <div>
+          <span id="rank" class="rank"> IRON </span>
+        </div>
+
+        <div>
+          Quest:
+          <span id="quest"> 1 </span>/10
+        </div>
+      </div>
+
+      <!-- TOMBOL KEMBALI -->
+
+      <div style="margin-bottom: 15px">
+        <button class="btn btn-lab" onclick="backMenu()">⬅ KEMBALI MENU</button>
+      </div>
+
+      <h2 id="question">Loading...</h2>
+
+      <div id="ggb-main" class="ggb-box"></div>
+
+      <div style="margin-top: 25px">
+        <input type="number" id="answer" placeholder="Volume" />
+
+        <button class="btn btn-main" onclick="checkAnswer()">HIT 🎯</button>
+      </div>
+
+      <div id="feedback"></div>
+
+      <div id="bahas"></div>
+    </div>
+
+    <script>
+      let ggbApi;
+
+      let score = 0;
+      let no = 1;
+      let correctAnswer = 0;
+      let analysisMode = false;
+      let currentData = {};
+
+      function rand(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function setupView(api) {
+        api.evalCommand("ShowAxes(false)");
+        api.evalCommand("ShowGrid(false)");
+        api.evalCommand("SetBackgroundColor(255,255,255)");
+      }
+
+      function injectGGB(id, type) {
+        const params = {
+          appName: "3d",
+
+          width: id === "ggb-main" ? 850 : 320,
+
+          height: id === "ggb-main" ? 450 : 260,
+
+          showToolBar: false,
+          showMenuBar: false,
+          showAlgebraInput: false,
+          enableRightClick: false,
+
+          appletOnLoad: function (api) {
+            setupView(api);
+
+            if (type === "main") {
+              ggbApi = api;
+              nextQuestion();
+            }
+
+            if (type === "balok") {
+              api.evalCommand(`
+                poly1=Polygon(
+                (0,0,0),
+                (4,0,0),
+                (4,3,0),
+                (0,3,0)
+                )
+                `);
+
+              api.evalCommand(`
+                balok1=Prism(poly1,4)
+                `);
+
+              api.evalCommand("SetColor(balok1,0,210,255)");
+              api.evalCommand("SetOpacity(balok1,.75)");
+            }
+
+            if (type === "prisma") {
+              api.evalCommand(`
+                tri1=Polygon(
+                (0,0,0),
+                (4,0,0),
+                (0,3,0)
+                )
+                `);
+
+              api.evalCommand(`
+                prisma1=Prism(tri1,5)
+                `);
+
+              api.evalCommand("SetColor(prisma1,34,197,94)");
+              api.evalCommand("SetOpacity(prisma1,.75)");
+            }
+
+            if (type === "limas") {
+              api.evalCommand(`
+                base1=Polygon(
+                (0,0,0),
+                (4,0,0),
+                (4,4,0),
+                (0,4,0)
+                )
+                `);
+
+              api.evalCommand(`
+                limas1=Pyramid(base1,(2,2,5))
+                `);
+
+              api.evalCommand("SetColor(limas1,250,204,21)");
+              api.evalCommand("SetOpacity(limas1,.85)");
+            }
+          },
+        };
+
+        new GGBApplet(params, true).inject(id);
+      }
+
+      function startGame() {
+        analysisMode = false;
+
+        document.getElementById("menu").style.display = "none";
+
+        document.getElementById("game").style.display = "block";
+
+        injectGGB("ggb-main", "main");
+      }
+
+      function startAnalysisMode() {
+        analysisMode = true;
+
+        document.getElementById("menu").style.display = "none";
+
+        document.getElementById("game").style.display = "block";
+
+        injectGGB("ggb-main", "main");
+      }
+
+      function backMenu() {
+        let yakin = confirm("Kembali ke menu utama?");
+
+        if (yakin) {
+          score = 0;
+          no = 1;
+          correctAnswer = 0;
+          analysisMode = false;
+
+          document.getElementById("score").innerText = "0";
+          document.getElementById("quest").innerText = "1";
+          document.getElementById("rank").innerText = "IRON";
+
+          document.getElementById("feedback").innerHTML = "";
+          document.getElementById("bahas").style.display = "none";
+
+          document.getElementById("game").style.display = "none";
+
+          document.getElementById("menu").style.display = "block";
+
+          if (ggbApi) {
+            ggbApi.reset();
+          }
+        }
+      }
+
+      let loaded = false;
+
+      function openModal() {
+        document.getElementById("modal").style.display = "block";
+
+        if (!loaded) {
+          injectGGB("ggb-balok", "balok");
+          injectGGB("ggb-prisma", "prisma");
+          injectGGB("ggb-limas", "limas");
+
+          loaded = true;
+        }
+      }
+
+      function closeModal() {
+        document.getElementById("modal").style.display = "none";
+      }
+
+      function nextQuestion() {
+        if (no > 10) {
+          finish();
+          return;
+        }
+
+        ggbApi.newConstruction();
+
+        setupView(ggbApi);
+
+        document.getElementById("answer").value = "";
+        document.getElementById("feedback").innerHTML = "";
+        document.getElementById("bahas").style.display = "none";
+        document.getElementById("quest").innerText = no;
+
+        let type;
+
+        if (analysisMode) {
+          type = 4;
+        } else {
+          type = rand(1, 3);
+        }
+
+        // BALOK
+
+        if (type === 1) {
+          let p = rand(4, 8);
+          let l = rand(3, 5);
+          let t = rand(3, 6);
+
+          correctAnswer = p * l * t;
+
+          currentData = {
+            text: `
+            🧊 Balok
+            <br>
+            p=${p}, l=${l}, t=${t}
+            `,
+            rumus: `
+            V = p × l × t
+            <br>
+            ${p} × ${l} × ${t}
+            <br>
+            = ${correctAnswer}
+            `,
+          };
+
+          ggbApi.evalCommand(`
+        alas=Polygon(
+        (0,0,0),
+        (${p},0,0),
+        (${p},${l},0),
+        (0,${l},0)
+        )
+        `);
+
+          ggbApi.evalCommand(`
+        bangun=Prism(alas,${t})
+        `);
+
+          ggbApi.evalCommand("SetColor(bangun,0,210,255)");
+          ggbApi.evalCommand("SetOpacity(bangun,.75)");
+        }
+
+        // PRISMA
+        else if (type === 2) {
+          let alas = rand(12, 24);
+          let t = rand(5, 10);
+
+          correctAnswer = alas * t;
+
+          currentData = {
+            text: `
+            ⛺ Prisma Segitiga
+            <br>
+            Luas Alas = ${alas}
+            <br>
+            Tinggi = ${t}
+            `,
+            rumus: `
+            V = Luas Alas × t
+            <br>
+            ${alas} × ${t}
+            <br>
+            = ${correctAnswer}
+            `,
+          };
+
+          ggbApi.evalCommand(`
+        segi=Polygon(
+        (0,0,0),
+        (4,0,0),
+        (0,3,0)
+        )
+        `);
+
+          ggbApi.evalCommand(`
+        bangun=Prism(segi,${t})
+        `);
+
+          ggbApi.evalCommand("SetColor(bangun,34,197,94)");
+          ggbApi.evalCommand("SetOpacity(bangun,.75)");
+        }
+
+        // LIMAS
+        else if (type === 3) {
+          let la = rand(4, 10) * 3;
+          let t = rand(4, 9);
+
+          correctAnswer = (la * t) / 3;
+
+          currentData = {
+            text: `
+            🔺 Limas
+            <br>
+            Luas Alas = ${la}
+            <br>
+            Tinggi = ${t}
+            `,
+            rumus: `
+            V = 1/3 × La × t
+            <br>
+            1/3 × ${la} × ${t}
+            <br>
+            = ${correctAnswer}
+            `,
+          };
+
+          ggbApi.evalCommand(`
+        alas=Polygon(
+        (0,0,0),
+        (4,0,0),
+        (4,4,0),
+        (0,4,0)
+        )
+        `);
+
+          ggbApi.evalCommand(`
+        bangun=Pyramid(alas,(2,2,${t}))
+        `);
+
+          ggbApi.evalCommand("SetColor(bangun,250,204,21)");
+          ggbApi.evalCommand("SetOpacity(bangun,.85)");
+        }
+
+        // MODE ANALISIS
+        else {
+          let p = rand(4, 7);
+          let l = rand(3, 5);
+          let tb = rand(3, 5);
+          let tl = rand(4, 6);
+
+          let vb = p * l * tb;
+          let vl = (p * l * tl) / 3;
+
+          correctAnswer = vb + vl;
+
+          currentData = {
+            text: `
+            🧠 MODE ANALISIS
+            <br><br>
+
+            Bangun Gabungan:
+            <br>
+            🧊 Balok + 🔺 Limas
+
+            <br><br>
+
+            p=${p}
+            <br>
+            l=${l}
+            <br>
+            tinggi balok=${tb}
+            <br>
+            tinggi limas=${tl}
+            `,
+
+            rumus: `
+            Volume Balok = ${vb}
+            <br><br>
+
+            Volume Limas = ${vl}
+            <br><br>
+
+            Total = ${correctAnswer}
+            `,
+          };
+
+          ggbApi.evalCommand(`
+        bawah=Polygon(
+        (0,0,0),
+        (${p},0,0),
+        (${p},${l},0),
+        (0,${l},0)
+        )
+        `);
+
+          ggbApi.evalCommand(`
+        balokGab=Prism(bawah,${tb})
+        `);
+
+          ggbApi.evalCommand("SetColor(balokGab,0,210,255)");
+          ggbApi.evalCommand("SetOpacity(balokGab,.7)");
+
+          ggbApi.evalCommand(`
+        atas=Polygon(
+        (0,0,${tb}),
+        (${p},0,${tb}),
+        (${p},${l},${tb}),
+        (0,${l},${tb})
+        )
+        `);
+
+          ggbApi.evalCommand(`
+        limasGab=Pyramid(
+        atas,
+        (${p / 2},${l / 2},${tb + tl})
+        )
+        `);
+
+          ggbApi.evalCommand("SetColor(limasGab,250,204,21)");
+          ggbApi.evalCommand("SetOpacity(limasGab,.9)");
+        }
+
+        document.getElementById("question").innerHTML = currentData.text;
+      }
+
+      function checkAnswer() {
+        let val = parseInt(document.getElementById("answer").value);
+
+        if (isNaN(val)) return;
+
+        if (val === correctAnswer) {
+          score += 10;
+
+          document.body.classList.add("correct");
+
+          document.getElementById("feedback").innerHTML =
+            "<span style='color:#22c55e'>BENAR +10</span>";
+        } else {
+          document.body.classList.add("wrong");
+
+          document.getElementById("feedback").innerHTML =
+            "<span style='color:#ef4444'>SALAH</span>";
+
+          document.getElementById("bahas").style.display = "block";
+
+          document.getElementById("bahas").innerHTML = currentData.rumus;
+        }
+
+        document.getElementById("score").innerText = score;
+
+        updateRank();
+
+        setTimeout(() => {
+          document.body.classList.remove("correct");
+          document.body.classList.remove("wrong");
+
+          no++;
+
+          nextQuestion();
+        }, 2500);
+      }
+
+      function updateRank() {
+        let rank = "IRON";
+
+        if (score >= 90) {
+          rank = "RADIANT 👑";
+        } else if (score >= 60) {
+          rank = "DIAMOND 💎";
+        } else if (score >= 30) {
+          rank = "GOLD 🏆";
+        }
+
+        document.getElementById("rank").innerText = rank;
+      }
+
+      function finish() {
+        document.getElementById("game").innerHTML = `
+
+    <h1 style="color:#facc15;">
+    VICTORY
+    </h1>
+
+    <h2>
+    Skor Akhir
+    </h2>
+
+    <div style="
+    font-size:6em;
+    font-weight:900;
+    color:#00d2ff;
+    ">
+    ${score}
+    </div>
+
+    <h2>
+    Rank:
+    <br>
+    <span class="rank">
+    ${document.getElementById("rank").innerText}
+    </span>
+    </h2>
+
+    <button class="btn btn-main"
+    onclick="location.reload()">
+
+    MAIN LAGI
+
+    </button>
+
+    `;
+      }
+    </script>
+  </body>
+</html>
